@@ -1,0 +1,24 @@
+source "$(dirname "$0")/../../../env.sh"
+deepspeed --include=localhost:$gpu_nodes --master_port 27010 --module openrlhf.cli.train_sft \
+    --max_len 2048 \
+    --dataset ${data_root}/ultrafeedback_binarized \
+    --train_split train_sft \
+    --input_key prompt \
+    --output_key messages/-1/content \
+    --train_batch_size 4 \
+    --micro_train_batch_size 1 \
+    --max_samples 50000 \
+    --pretrain ${model_root}/Llama-3.2-3B-Instruct \
+    --save_path ./checkpoint_ultraFB/llama-3b-sft \
+    --save_steps -1 \
+    --logging_steps 1 \
+    --eval_steps -1 \
+    --zero_stage 3 \
+    --max_epochs 1 \
+    --bf16 \
+    --flash_attn \
+    --learning_rate 5e-6 \
+    --load_checkpoint \
+    --gradient_checkpointing \
+    --use_wandb offline \
+    --wandb_project openrlhf_sft_ultraFB
